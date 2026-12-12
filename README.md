@@ -4,8 +4,18 @@ TWRP 3.7.0_9 for the Nokia Lumia 930 (RM-1045, Snapdragon 800 / MSM8974)
 running Android through the Windows Phone boot chain: Windows Phone UEFI →
 bootmgr → BootShim → lk1st (lk2nd) → boot or recovery partition.
 
-**Status: built, never booted.** No Lumia 930 has been tried yet. Start it
-only in RAM (`fastboot boot`), never flash it before it has been seen working.
+**Status:** used with `fastboot boot` on an RM-1045 since 2026-11-13: screen,
+touch, ADB, ADB sideload (LineageOS zips installed), data, cache and system
+mounted.
+
+3.7.0_9-2 (2026-12-12) only changes the prebuilt kernel. The older kernel
+used a PMIC data register for its average current, but the UEFI keeps the
+battery state of charge there: after some time in TWRP with a nearly full
+battery, a restart with a charger connected could stop at the UEFI battery
+screen for up to 30 minutes. The new kernel keeps the UEFI value. Checked on
+an RM-1045 with `fastboot boot`: the register holds the state of charge after
+three minutes in TWRP, and a restart with the cable connected goes straight to
+Android.
 
 ## Build
 
@@ -26,10 +36,8 @@ hosts (Ubuntu 20.04 used here).
 
 ## Differences from the Lumia 1520 tree
 
-- Kernel `lineage-18.1-martini` (see `prebuilt/README`): for the first boot the
-  screen is the framebuffer the UEFI leaves running (simple-framebuffer), MDSS
-  stays off. Pixel format and stride are taken from the 1520 and must be
-  checked on the phone.
+- Kernel `lineage-18.1-martini` (see `prebuilt/README`): the screen is the
+  framebuffer the UEFI leaves running (simple-framebuffer), MDSS stays off.
 - AMOLED panel with DCS brightness: no brightness control in this first build,
   the screen is never blanked.
 - No microSD slot: no `external_sd` entry.
