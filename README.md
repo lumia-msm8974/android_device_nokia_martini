@@ -56,7 +56,7 @@ hosts (Ubuntu 20.04 used here).
 
 - [TeamWin](https://github.com/TeamWin): TWRP.
 - [LineageOS](https://github.com/LineageOS): MSM8974 kernel and device trees.
-- Markynose (Mark Buchok), [lumia930-linux](https://github.com/Markynose/lumia930-linux):
+- Markynose (Mark Buchok), lumia930-linux (the repository is no longer online):
   Lumia 930 hardware map (touch, framebuffer, keys) and boot chain.
 - zh / hao (2314372037), [android_device_nokia_martini](https://github.com/2314372037/android_device_nokia_martini):
   LineageOS 17.1 and TWRP work on the Lumia 930.
