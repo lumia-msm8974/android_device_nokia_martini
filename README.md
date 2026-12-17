@@ -6,7 +6,7 @@ the full list of what works: [giannoccarol.github.io/roms/lumia-930](https://gia
 | Works on the phone | Not yet |
 |---|---|
 | Display, touch, double tap to wake; Wi-Fi, Bluetooth, NFC | VoLTE: only with a P-CSCF given by hand. On Yettel HU outgoing calls and SMS then run over IMS, incoming calls still arrive through 2G (15/12); on Iliad calls fall back to 3G (`503 BEARER_RELEASED`); see `ims/README.md` |
-| SIM, LTE data, SMS, **calls with earpiece and microphone** | No deep sleep on this firmware: about 62 mA with the screen off since build 2026-11-26 |
+| SIM, LTE data, SMS, **calls with earpiece and microphone** | No system suspend on this firmware (blocked on purpose): about 24 mA with the screen off (Wi-Fi on, no SIM, 14/12) |
 | **GPS with a satellite fix** (14 satellites, 6 m, 15/11) | A SIM inserted with the phone on is only read after a restart (the modem has no hot swap) |
 | Both cameras, flash and torch, hardware video | A flash capture with the lens covered keeps the LED on |
 | Speaker, vibration, accelerometer, gyroscope, magnetometer, light and proximity sensor, charging (also Qi wireless) | |
@@ -54,8 +54,13 @@ the 930):
   collapse through the same TrustZone call Windows uses and resume through
   the UEFI parking mailbox; with all four down the L2 goes off and the RPM
   gets the sleep set (kernel `lumia_tzpc`, `lumia_tzpc.l2=4` on the command
-  line). Always-on display 307 -> 255 mA. XO shutdown does not happen yet.
-  `setprop persist.vendor.martini.tzpc 0` turns it off;
+  line). Always-on display 307 -> 255 mA.
+  `setprop persist.vendor.martini.tzpc 0` turns it off. With the screen off
+  the RPM shuts XO down and reaches vdd_min (handoff groups in
+  `persist.vendor.martini.screenoff_groups`, see `device.mk`).
+  `persist.vendor.martini.screenon_groups` keeps groups dropped with the
+  screen on too (not set by default, needs `on_groups` in the kernel:
+  277 -> 244 mA on the idle home screen with `0x31`);
 - helpers: `libmartini-perflock` (power HAL boosts without
   mpdecision; it also holds the Adreno at 389 MHz or faster during touch,
   fling and launch boosts, `persist.vendor.perflock.gpu_floor_mhz`, 0 =
@@ -106,9 +111,20 @@ Adapted for the 930:
   rollback on the phone: `setprop persist.vendor.martini.ssc 0`, reboot;
   `sensors/ssc/check-sensor-def.py` checks the registry against the Windows
   values;
-- NFC: the legacy PN544 path is kept so the tree builds, but no EEPROM
-  tuning is listed (the 1520 values belong to its antenna), so the NFC
-  service does not initialise the chip.
+- NFC (this branch, LineageOS 23.2): the PN544 speaks HCI, the protocol
+  from before NCI, and Android's NFC stack only speaks NCI now (the NXP
+  variant of the NFC app ended with 18.1). The service in `nfc/`
+  (`android.hardware.nfc-service.martini`) is an NCI controller in
+  software on top of the old chip library (`external/libnfc-nxp`, see
+  Building). The 22 EEPROM settings of the stock 930 driver are in
+  `nfc/pn544_board.c`; the chip of the test phone already held all of
+  them. It reads and writes tags: no card emulation (so no payments), no
+  peer-to-peer, no secure element. A MIFARE Classic card shows up as a
+  plain NfcA tag, and one exchange with an ISO-DEP card may take 1.2 s at
+  most. Read on a phone so far: an ISO-DEP type A card (17/12/2026); tags
+  with NDEF content, writes and the types B, F and V are untried.
+  `pn544_test` (built on request, not installed) tests the chip and the
+  controller without Android's stack;
 - thermal: `configs/thermal-engine-8974.src.conf` for the msm8974 blob,
   shipped as `configs/thermal-engine-8974.conf` without comments
   (`configs/gen-thermal-conf.sh`): the blob reads only the first 5120
@@ -137,7 +153,8 @@ Adapted for the 930:
 
 Layout: `BoardConfig.mk`, `device.mk`, `lineage_martini.mk`; `init/`
 (`libinit_martini`), `liblight/`, `sensors/` (`sensors.martini`), `nfc/`
-(`nfc.martini`), `ril/`, `perf/`, `libshims/`, `rootdir/`
+(`android.hardware.nfc-service.martini`), `ril/`, `perf/`, `libshims/`,
+`rootdir/`
 (`fstab.martini`, `init.martini.*`, `ueventd.martini.rc`), `audio/`,
 `overlay/`, `sepolicy/`, `twrp/`; `sensors/ssc/` (Sensor Core, optional).
 
@@ -152,6 +169,11 @@ source build/envsetup.sh
 lunch lineage_martini-userdebug
 m bacon
 ```
+
+On LineageOS 23.2 the NFC service also needs `external/libnfc-nxp`, which
+LineageOS dropped after 18.1: its `lineage-18.1` branch with an
+`Android.bp` in place of the `Android.mk`, branch `lineage-23.2` of
+[android_external_libnfc-nxp](https://github.com/balcsida/android_external_libnfc-nxp).
 
 `TARGET_MARTINI_GRAPHICS=software` builds the fallback display stack on the
 UEFI framebuffer (see `device.mk`) if the MDSS panel driver does not work.
@@ -378,7 +400,8 @@ To test on the phone:
       entry/exit, double tap from it, current draw against a normal screen
       on (`/sys/module/mdss_fb/parameters/video_doze` 1/0);
 - [x] touch, double tap to wake; [ ] keys and key backlight (which KPDBL row);
-- [x] NFC (PN544 with the 930 EEPROM settings); [ ] SIM card emulation;
+- [x] NFC chip (PN544 with the 930 EEPROM settings) and a card read on
+      23.2; [ ] tags with NDEF content, writing; [ ] SIM card emulation;
 - [x] Wi-Fi, Bluetooth, modem (UIM bootstrap, SIM, data, SMS, calls), GPS fix;
 - [x] audio routes: speaker, earpiece, microphones (also in calls); [ ] headset;
 - [ ] battery and Qi charging (power supply sysfs paths);

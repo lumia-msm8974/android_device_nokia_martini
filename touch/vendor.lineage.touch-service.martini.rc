@@ -1,0 +1,8 @@
+on boot
+    chown system system /sys/devices/f9924000.i2c/i2c-2/2-004b/0dbutton
+    chmod 0660 /sys/devices/f9924000.i2c/i2c-2/2-004b/0dbutton
+
+service vendor.touch-hal-martini /vendor/bin/hw/vendor.lineage.touch-service.martini
+    class hal
+    user system
+    group system
