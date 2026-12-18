@@ -403,11 +403,14 @@ PRODUCT_PACKAGES += \
 # voters (0x80), CE1 (0x200) and the GCC votes on the XO path (0x400), so the
 # RPM can shut XO down. Measured on the 930 overnight, cable out:
 # 81.5 mA with 0x29, 61.7 mA with 0x6a9.
-# XO never shuts down with a USB cable in. Rollback: 0x29.
+# XO never shuts down with a USB cable in.
+# Default back to 0x29 (2026-12-18): with 0x6a9 several 930s and a 1520 hung
+# with the screen off (Wi-Fi up, nothing else answering), then rebooted, up
+# to 5-6 times a day; 0x6a9 stays available with setprop for tests.
 # Never 0x04 (GPU/OCMEM): it hangs the ADSP. Never 0x40 with the XO groups: it
 # also drops the OCMEM/ADSP config clocks and the ADSP stays awake.
 PRODUCT_PROPERTY_OVERRIDES += \
-    persist.vendor.martini.screenoff_groups=0x6a9 \
+    persist.vendor.martini.screenoff_groups=0x29 \
     persist.vendor.martini.tzpc=1 \
     persist.vendor.martini.screenoff_max_khz=0
 
