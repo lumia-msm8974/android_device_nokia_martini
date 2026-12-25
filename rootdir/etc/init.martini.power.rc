@@ -16,6 +16,10 @@
 # so every core gets the same governor as on the OnePlus One.
 
 on early-init
+    # 512 kB as on the OnePlus One (the common init.qcom.power.rc is not
+    # installed here, and the kernel default is 128). The kernel limits the
+    # read around a page fault to 256 kB by itself (filemap.mmap_readaround_kb).
+    write /sys/block/mmcblk0/bdi/read_ahead_kb 512
     # eMMC requests do not feed the entropy pool: less work per request,
     # the pool has other sources
     write /sys/block/mmcblk0/queue/add_random 0
