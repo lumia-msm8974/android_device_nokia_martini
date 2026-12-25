@@ -429,6 +429,13 @@ To test on the phone:
   and krazey, [krazey/ims](https://github.com/krazey/ims) (`a3fec01`): the
   userspace IMS stack of `ims/`, with amikhasenko, ewan-xu (AEC3),
   Langsdorff (clangsdorff) and TrebleDroid; details in `ims/README.md`.
+- Dávid Balatoni ([balcsida](https://github.com/balcsida)): VoLTE on Yettel
+  Hungary and the rework of the P-CSCF wrapper (pull request #1), and from his
+  [LineageOS 23.2 port](https://github.com/balcsida/android_device_nokia_martini/tree/lineage-23.2)
+  the read-ahead size (`63010ff1`), charging from chargers with open data pins
+  (`be178c47`) and the two binder lock fixes of the
+  [kernel](https://github.com/balcsida/android_kernel_nokia_msm8974/tree/lineage-23.2-martini-build)
+  (`5c6f15a5`, `be271a64`).
 - [libqmi](https://gitlab.freedesktop.org/mobile-broadband/libqmi): QMI WDS
   definitions used to check the raw requests of `ril/lumia-ril-pcscf.c` and
   `ril/lumia-ims-profile.c`.
