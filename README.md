@@ -429,6 +429,10 @@ To test on the phone:
   and krazey, [krazey/ims](https://github.com/krazey/ims) (`a3fec01`): the
   userspace IMS stack of `ims/`, with amikhasenko, ewan-xu (AEC3),
   Langsdorff (clangsdorff) and TrebleDroid; details in `ims/README.md`.
+- Tim Chen, Linux [`d23da150a37c`](https://github.com/torvalds/linux/commit/d23da150a37c):
+  counting the reclaimable objects of the filesystems without locks, ported
+  to `fs/super.c` of the kernel; Code Aurora Forum: the
+  `BALANCE_ANON_FILE_RECLAIM` option of the kernel.
 - Dávid Balatoni ([balcsida](https://github.com/balcsida)): VoLTE on Yettel
   Hungary and the rework of the P-CSCF wrapper (pull request #1), and from his
   [LineageOS 23.2 port](https://github.com/balcsida/android_device_nokia_martini/tree/lineage-23.2)
