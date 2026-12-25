@@ -22,6 +22,10 @@ on late-fs
 on boot
     # zram swap (fstab.martini), LZ4 is cheaper than LZO on one Krait core
     write /sys/block/zram0/comp_algorithm lz4
+    # One compression stream per core, before the size is set. Not with
+    # max_comp_streams in the fstab: fs_mgr opens the file read-only and the
+    # value stayed at 1.
+    write /sys/block/zram0/max_comp_streams 4
     swapon_all /vendor/etc/fstab.martini
     # The only swap is zram: swap anonymous pages as readily as file pages
     # are dropped, one page at a time (no read-ahead on a RAM device)
