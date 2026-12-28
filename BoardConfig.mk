@@ -69,9 +69,9 @@ BOARD_KERNEL_CMDLINE += lumia_tzpc.l2=4
 # and not in an init file: the detection of a charger that is in at boot
 # runs in the first seconds of the kernel, before init reads its files.
 BOARD_KERNEL_CMDLINE += msm_otg.floated_charger_enable=1
-# SELinux is permissive from the command line during bring-up (see the
-# SELinux section below); MARTINI_SELINUX_ENFORCING=true leaves it out.
-ifneq ($(MARTINI_SELINUX_ENFORCING),true)
+# SELinux is enforcing. MARTINI_SELINUX_PERMISSIVE=true in the environment
+# builds a permissive boot image from the same policy (userdebug and eng only).
+ifeq ($(MARTINI_SELINUX_PERMISSIVE),true)
 BOARD_KERNEL_CMDLINE += androidboot.selinux=permissive
 endif
 # lk1st loads the kernel at 0x10008000, ramdisk at 0x14000000, tags at
@@ -222,16 +222,6 @@ TW_INCLUDE_CRYPTO := false
 endif
 
 # SELinux
-# Bring-up builds are permissive from the kernel command line
-# (androidboot.selinux=permissive, honoured on userdebug/eng builds only).
-# MARTINI_SELINUX_ENFORCING=true from the environment (for example
-# MARTINI_SELINUX_ENFORCING=true m bacon) builds the same policy without it,
-# so the phone boots enforcing: the rules of sepolicy/ cover the martini
-# services and scripts and the denials collected on the 1520, but they have
-# never been tried on a 930. Collect the denials of a permissive boot first
-# (dmesg and logcat | grep avc), then try the enforcing boot image with
-# fastboot boot. The setting is also in the boot image header, so changing
-# it needs a new boot.img, not a new system.
 include device/qcom/sepolicy-legacy/sepolicy.mk
 BOARD_SEPOLICY_DIRS += \
     $(MSM8974_COMMON_PATH)/sepolicy \
@@ -275,3 +265,7 @@ WIFI_HIDL_UNIFIED_SUPPLICANT_SERVICE_RC_ENTRY := true
 WPA_SUPPLICANT_VERSION           := VER_0_8_X
 
 -include vendor/nokia/martini/BoardConfigVendor.mk
+
+# The update package stays signed with the public test key: the updater of the
+# builds up to 20261225 accepts nothing else. The apps use the default key.
+BOARD_OTA_PACKAGE_CERTIFICATE := build/make/target/product/security/testkey
