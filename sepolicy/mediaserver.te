@@ -1,0 +1,2 @@
+# The camera properties, read when a video is recorded
+get_prop(mediaserver, exported_camera_prop)

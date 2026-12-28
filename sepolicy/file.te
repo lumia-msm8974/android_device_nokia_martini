@@ -16,3 +16,7 @@ type sysfs_wcnss_smd, sysfs_type, fs_type;
 # /proc/sys/vm/swappiness: AOSP leaves it as plain proc, which vendor_init
 # cannot write (init.martini.rc sets it for the zram swap)
 type proc_swappiness, fs_type, proc_type;
+# parameters of lumia_tzpc and lumia_screenoff, written by init
+type sysfs_lumia_pm, sysfs_type, fs_type;
+# mode of the rear stabiliser, written by the camera HAL (in cameraserver)
+type sysfs_lumia_ois, sysfs_type, fs_type;
