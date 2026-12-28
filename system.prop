@@ -9,11 +9,12 @@ ro.qualcomm.cabl=0
 # ro.frp.pst=/dev/block/platform/msm_sdcc.1/by-name/persistent once it is
 # smaller or SMP works.
 
-# Audio: single mic in calls (stock pair 7/4, as Windows). The 930 ACDB has
-# no voice pair 7/41 (41 is the quad-mic portrait device there); with this
-# property true the HAL takes the stock endfire device 6 (pair 6/7, set in
-# audio_platform_info.xml) for the dual-mic call.
-persist.vendor.audio.fluence.voicecall=false
+# Audio: four microphones in calls and videos, with the ACDB devices of the
+# stock configuration (earpiece 7/19, loudspeaker 70/101, video 40). The audio
+# HAL checks once which microphones work and replaces the deaf ones; the result
+# is persist.vendor.audio.mics.deaf (empty it to check again at the next start).
+persist.vendor.audio.fluence.voicecall=true
+ro.vendor.audio.mics.check=true
 
 # Radio: Qualcomm QMI RIL from the generic MSM8974 blobs, loaded by the
 # P-CSCF wrapper (ril/lumia-ril-pcscf.c). To go back to qcril alone:
