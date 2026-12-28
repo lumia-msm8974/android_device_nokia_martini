@@ -1,7 +1,8 @@
 # Device tree for the Nokia Lumia 930 (martini) — LineageOS 18.1
 
-**Status (2026-12-04): released builds run on a real Lumia 930 (RM-1045).** Latest build, install guide and
-the full list of what works: [giannoccarol.github.io/roms/lumia-930](https://giannoccarol.github.io/roms/lumia-930/).
+**Status (2026-12-28): released builds run on a real Lumia 930 (RM-1045),
+with SELinux enforcing.** Latest build, install guide and the full list of
+what works: [giannoccarol.github.io/roms/lumia-930](https://giannoccarol.github.io/roms/lumia-930/).
 
 | Works on the phone | Not yet |
 |---|---|
@@ -207,7 +208,16 @@ Magisk stay through `addon.d`, as with a sideload. lk1st ignores the recovery co
 off, choose *Recovery* in the lk1st menu to run it again.
 
 Builds made before this setting never look for updates, so the first build
-with it has to be installed by hand. Not tested on a phone yet.
+with it has to be installed by hand.
+
+## Signing
+
+Without keys of your own the build uses the public test keys. With a
+certificate set in `vendor/lineage-priv/keys` (`PRODUCT_DEFAULT_DEV_CERTIFICATE`)
+the apps are signed with it and the update package stays on the test key
+(`BOARD_OTA_PACKAGE_CERTIFICATE`, needs the `build/make` patch of the manifest
+repository): the Updater and the recovery of the builds up to 2026-12-25 accept
+nothing else. Going from the test keys to private ones keeps the data.
 
 ## FM radio (unverified on a 930)
 
@@ -288,11 +298,8 @@ On non-user builds `device.mk` sets:
 
 ## SELinux
 
-Builds are permissive from the kernel command line
-(`androidboot.selinux=permissive`, `BoardConfig.mk`) until the policy has
-been checked on a 930. `MARTINI_SELINUX_ENFORCING=true m bacon` builds the
-same tree without it, so the phone starts enforcing; only the boot image
-changes.
+Builds are enforcing. `MARTINI_SELINUX_PERMISSIVE=true` in the environment
+builds a permissive boot image from the same policy (userdebug and eng only).
 
 `sepolicy/` holds what the martini pieces need on top of
 `device/qcom/sepolicy-legacy` and `device/oppo/msm8974-common/sepolicy`,
@@ -316,12 +323,10 @@ denials of the permissive 1520 boots (same stack):
 - `sepolicy-swiftshader/` and `PRODUCT_REQUIRES_INSECURE_EXECMEM_FOR_SWIFTSHADER`
   only in the `software` and `mdss` graphics modes (shader JIT).
 
-Checked offline: the vendor policy and the full policy compile with the
-SDK 30 tools of the build (`checkpolicy`, `secilc`), with no neverallow
-failure beyond those the userdebug tree already has, and `checkfc` accepts
-`file_contexts`. Never booted: collect `dmesg` and `logcat | grep avc`
-from a permissive boot before trying `fastboot boot` with an enforcing
-boot image. `init.martini.bootlog.sh` stays permissive on userdebug builds.
+`cameraserver.te` lets the camera HAL switch the stabiliser to its video
+mode, `mediaserver.te` read the camera properties while it records. To report
+a denial: `adb shell "dmesg | grep avc"`.
+`init.martini.bootlog.sh` stays permissive on userdebug builds.
 
 ## TODO
 
@@ -416,7 +421,10 @@ To test on the phone:
 - sonic011gamer, [Lumia-Drivers](https://github.com/sonic011gamer/Lumia-Drivers)
   (`c57daab`): the Windows driver packages of the 930; the Sensor Core
   registry in `sensors/ssc/` is decoded from the qcSensors settings of the
-  `OEM.SOC_QC8974.NMO` package (and of the official FFU).
+  `OEM.SOC_QC8974.NMO` package (and of the official FFU). The same packages
+  were used to compare power management, camera and audio with Windows.
+- Gustave Monce ([WOA-Project](https://github.com/WOA-Project)): the Lumia
+  driver reconstructions used for the same comparison.
 - Android4Lumia950 (djokcho, EpicLPer, j0sh1x, sonic011gamer and the
   community): the Lumia 950/950 XL Android port this project follows.
 - msm8916-mainline, [lk2nd](https://github.com/msm8916-mainline/lk2nd), and
