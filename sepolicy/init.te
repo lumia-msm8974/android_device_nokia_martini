@@ -1,3 +1,6 @@
 # Sensor Core rollback (init.martini.ssc.rc): bind mount of hals-martini.conf
 # over /vendor/etc/sensors/hals.conf
 allow init vendor_configs_file:file mounton;
+
+# fstab.martini mounts the DPP partition on /mnt/vendor/dpp
+allow init mnt_vendor_file:dir mounton;

@@ -1,4 +1,6 @@
-# init.martini.wifi.sh: read the MAC addresses from the DPP partition
+# init.martini.wifi.sh: read the MAC addresses from the DPP partition, mounted
+# on /mnt/vendor/dpp
+allow qti_init_shell mnt_vendor_file:dir search;
 allow qti_init_shell martini_dpp_file:dir r_dir_perms;
 allow qti_init_shell martini_dpp_file:file r_file_perms;
 # ... bind mount the NV file of /persist and the cfg file with the MAC
