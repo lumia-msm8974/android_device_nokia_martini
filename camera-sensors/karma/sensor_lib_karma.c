@@ -25,13 +25,14 @@
  * y 4..3747), 2x2 binning (0x0900 = 1, 0x0901 = 0x22), 2496x1872 RAW10. The
  * power-on PLL is kept for the pixel array (EXTCLK 9.6 MHz, pre-div 2,
  * multiplier 1600, vt_sys_div 2, vt_pix_div 8: vt_pix_clk 480 MHz, measured
- * as 63 frames/s with the default 4000 x 1902 timing). line_length 8000
- * halves the line rate (31.5 frames/s), so the output PLL can drop to
- * multiplier 1000 (op_sys 2400 MHz over 4 lanes, about 600 Mbit/s per lane)
- * with op_pix_div 10 for RAW10.
+ * as 63 frames/s with the default 4000 x 1902 timing). line_length 4800 is a
+ * 10 us line, the one of the Windows driver: the frame is read in 18.7 ms
+ * (31.2 ms with the 8000 used at first), so moving things lean less. The
+ * output PLL runs at multiplier 1600, 960 Mbit/s per lane, as in mode 4.
  *
  * Mode 2 (16:9 video): 5376x3024 (x 5..5380, y 364..3387), 2x2 binning,
- * 2688x1512 RAW10, line_length 8000, frame_length 2000: 30 frames/s.
+ * 2688x1512 RAW10, line_length 4800, frame_length 3333: 30 frames/s, read in
+ * 15.1 ms (25.2 ms with the line of 8000).
  *
  * Mode 3 (4K video): 3840x2160 centre crop without binning, line_length 7200,
  * frame_length 2222: 30 frames/s at 750 Mbit/s per lane. It declares 28.99 so
@@ -55,15 +56,15 @@
 
 #define KARMA_X_OUT       2496   /* mode 1, binned 4:3 viewfinder */
 #define KARMA_Y_OUT       1872
-#define KARMA_LINE_LEN    8000
-#define KARMA_FRAME_LEN   1902
+#define KARMA_LINE_LEN    4800   /* 10 us, modes 1 and 2 */
+#define KARMA_FRAME_LEN   3174   /* 31.5 frames/s */
 #define KARMA_FULL_X      4992   /* mode 0, 4:3 still */
 #define KARMA_FULL_Y      3744
 #define KARMA_FULL_LINE   12000
 #define KARMA_FULL_FRAME  3770
 #define KARMA_V_X_OUT     2688   /* mode 2, binned 16:9 video */
 #define KARMA_V_Y_OUT     1512
-#define KARMA_V_FRAME_LEN 2000   /* line 8000: 30 frames/s */
+#define KARMA_V_FRAME_LEN 3333   /* 30 frames/s */
 #define KARMA_4K_X_OUT    3840   /* mode 3, centre crop, no binning */
 #define KARMA_4K_Y_OUT    2160
 #define KARMA_4K_LINE     7200
@@ -221,7 +222,7 @@ static struct k_i2c_reg_array res_full_regs[] = {
 };
 
 static struct k_i2c_reg_array res0_regs[] = {
-    R(0x030e, KARMA_OP_MUL >> 8), R(0x030f, KARMA_OP_MUL & 0xff),
+    R(0x030e, KARMA_OP_MUL_60 >> 8), R(0x030f, KARMA_OP_MUL_60 & 0xff),
     R(0x0340, KARMA_FRAME_LEN >> 8), R(0x0341, KARMA_FRAME_LEN & 0xff),
     R(0x0342, KARMA_LINE_LEN >> 8),  R(0x0343, KARMA_LINE_LEN & 0xff),
     R(0x0344, 0x00), R(0x0345, 0xc5),             /* x_addr_start 197 */
@@ -235,12 +236,12 @@ static struct k_i2c_reg_array res0_regs[] = {
     R(0x0408, 0x00), R(0x0409, 0x00), R(0x040a, 0x00), R(0x040b, 0x00),
     R(0x040c, KARMA_X_OUT >> 8), R(0x040d, KARMA_X_OUT & 0xff),
     R(0x040e, KARMA_Y_OUT >> 8), R(0x040f, KARMA_Y_OUT & 0xff),
-    R(0x0202, 0x07), R(0x0203, 0x00),             /* coarse integration 1792 */
+    R(0x0202, 0x0b), R(0x0203, 0xb8),             /* coarse integration 3000 */
     R(0x0204, 0x00), R(0x0205, KARMA_GAIN_CODE_MIN),
 };
 
 static struct k_i2c_reg_array res1_regs[] = {
-    R(0x030e, KARMA_OP_MUL >> 8), R(0x030f, KARMA_OP_MUL & 0xff),
+    R(0x030e, KARMA_OP_MUL_60 >> 8), R(0x030f, KARMA_OP_MUL_60 & 0xff),
     R(0x0340, KARMA_V_FRAME_LEN >> 8), R(0x0341, KARMA_V_FRAME_LEN & 0xff),
     R(0x0342, KARMA_LINE_LEN >> 8),  R(0x0343, KARMA_LINE_LEN & 0xff),
     R(0x0344, 0x00), R(0x0345, 0x05),             /* x_addr_start 5 */
@@ -254,7 +255,7 @@ static struct k_i2c_reg_array res1_regs[] = {
     R(0x0408, 0x00), R(0x0409, 0x00), R(0x040a, 0x00), R(0x040b, 0x00),
     R(0x040c, KARMA_V_X_OUT >> 8), R(0x040d, KARMA_V_X_OUT & 0xff),
     R(0x040e, KARMA_V_Y_OUT >> 8), R(0x040f, KARMA_V_Y_OUT & 0xff),
-    R(0x0202, 0x07), R(0x0203, 0x00),             /* coarse integration 1792 */
+    R(0x0202, 0x0b), R(0x0203, 0xb8),             /* coarse integration 3000 */
     R(0x0204, 0x00), R(0x0205, KARMA_GAIN_CODE_MIN),
 };
 
@@ -322,14 +323,14 @@ static struct b_out_info out_info[] = {
     {
         .x_output = KARMA_X_OUT, .y_output = KARMA_Y_OUT,
         .line_length_pclk = KARMA_LINE_LEN, .frame_length_lines = KARMA_FRAME_LEN,
-        .vt_pixel_clk = KARMA_VT_CLK, .op_pixel_clk = KARMA_OP_CLK,
+        .vt_pixel_clk = KARMA_VT_CLK, .op_pixel_clk = KARMA_OP_CLK_60,
         .binning_factor = 2, .binning_method = 0,
         .min_fps = 7.5f, .max_fps = 31.5f, .mode = 1,
     },
     {
         .x_output = KARMA_V_X_OUT, .y_output = KARMA_V_Y_OUT,
         .line_length_pclk = KARMA_LINE_LEN, .frame_length_lines = KARMA_V_FRAME_LEN,
-        .vt_pixel_clk = KARMA_VT_CLK, .op_pixel_clk = KARMA_OP_CLK,
+        .vt_pixel_clk = KARMA_VT_CLK, .op_pixel_clk = KARMA_OP_CLK_60,
         .binning_factor = 2, .binning_method = 0,
         .min_fps = 7.5f, .max_fps = 30.0f, .mode = 1,
     },
@@ -365,16 +366,18 @@ static struct b_crop crop[] = { { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, 
 static struct b_crop_array crop_array = { crop, COUNT(crop) };
 
 /* Stand-in tuning from the bacon IMX214 (same ISP, 1.12 um BSI) until the
- * Karma one exists. */
+ * Karma one exists. The exposure table counts lines, so modes 1 and 2 (10 us
+ * lines) have their own copy of the binning files with the lines scaled by
+ * 8000/4800: the same exposures in ms as with the 16.7 us lines. */
 static struct b_chromatix chromatix[] = {
     { "libchromatix_karma_common.so", "libchromatix_karma_preview.so",
       "libchromatix_karma_snapshot.so", "libchromatix_karma_default_video.so",
       "libchromatix_karma_liveshot.so" },
-    { "libchromatix_karma_common.so", "libchromatix_karma_preview_binning.so",
-      "libchromatix_karma_preview_binning.so", "libchromatix_karma_video_binning.so",
+    { "libchromatix_karma_common.so", "libchromatix_karma_preview_bin10us.so",
+      "libchromatix_karma_preview_bin10us.so", "libchromatix_karma_video_bin10us.so",
       "libchromatix_karma_liveshot.so" },
-    { "libchromatix_karma_common.so", "libchromatix_karma_preview_binning.so",
-      "libchromatix_karma_preview_binning.so", "libchromatix_karma_video_binning.so",
+    { "libchromatix_karma_common.so", "libchromatix_karma_preview_bin10us.so",
+      "libchromatix_karma_preview_bin10us.so", "libchromatix_karma_video_bin10us.so",
       "libchromatix_karma_liveshot.so" },
     { "libchromatix_karma_common.so", "libchromatix_karma_preview_binning.so",
       "libchromatix_karma_preview_binning.so", "libchromatix_karma_video_binning.so",
