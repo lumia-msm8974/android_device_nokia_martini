@@ -1,0 +1,6 @@
+service vendor.vibrator-martini /vendor/bin/hw/android.hardware.vibrator-service.martini
+    class hal
+    user system
+    group system audio
+    priority -8
+    rlimit rtprio 2 2

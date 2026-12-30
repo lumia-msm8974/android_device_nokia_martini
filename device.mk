@@ -516,14 +516,13 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     android.hardware.usb@1.0-service.basic
 
-# Vibrator: the motor driver takes its input from LINEOUT2/LINEOUT4 of the
-# codec and is enabled by PM8941 GPIO 8, raised through the timed_output
-# vibrator of the kernel (qcom,vibrator@c000). The HAL in vibrator/ plays the
-# drive waveform on MultiMedia9 for the length of each vibration.
+# Vibrator: the motor driver is enabled by PM8941 GPIO 8, raised by the
+# timed_output vibrator of the kernel (qcom,vibrator@c000), and takes its voltage
+# from LINEOUT2/LINEOUT4 of the WCD9320 codec. The HAL is in vibrator/.
 # The HAL must only be declared while timed_output/vibrator exists: a failing
 # vibrator HAL blocks system_server in VibratorService.vibratorInit.
 PRODUCT_PACKAGES += \
-    android.hardware.vibrator@1.0-service.martini
+    android.hardware.vibrator-service.martini
 
 # VNDK
 PRODUCT_COPY_FILES += \

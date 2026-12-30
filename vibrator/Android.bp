@@ -4,26 +4,17 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 
-// Vibrator HAL for the motor driven from the audio codec: the motor driver
-// takes its input from LINEOUT2/LINEOUT4 of the WCD9320, its enable line is
-// PM8941 GPIO 8 (raised through timed_output/vibrator).
+// Vibrator HAL for a motor whose driver is enabled by PM8941 GPIO 8 (raised
+// through timed_output/vibrator) and takes its voltage from LINEOUT2/LINEOUT4
+// of the WCD9320 codec. The rest is in device/oppo/msm8974-common/vibrator.
 cc_binary {
-    name: "android.hardware.vibrator@1.0-service.martini",
-    init_rc: ["android.hardware.vibrator@1.0-service.martini.rc"],
-    defaults: ["hidl_defaults"],
+    name: "android.hardware.vibrator-service.martini",
+    defaults: ["vibrator_lumia8974_defaults"],
     relative_install_path: "hw",
-    vendor: true,
-    srcs: [
-        "Vibrator.cpp",
-        "service.cpp",
-    ],
-    shared_libs: [
-        "android.hardware.vibrator@1.0",
-        "libbase",
-        "libcutils",
-        "libhidlbase",
-        "liblog",
-        "libtinyalsa",
-        "libutils",
-    ],
+    init_rc: ["android.hardware.vibrator-service.martini.rc"],
+    vintf_fragments: ["android.hardware.vibrator-service.martini.xml"],
+    srcs: ["Motor.cpp"],
+    shared_libs: ["libtinyalsa"],
+    whole_static_libs: ["libvibrator_lumia8974_main"],
+    static_libs: ["libvibrator_lumia8974"],
 }

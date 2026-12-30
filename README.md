@@ -24,7 +24,7 @@ what works: [giannoccarol.github.io/roms/lumia-930](https://giannoccarol.github.
 | Sensors | APDS-9930 light/proximity (BLSP1 I2C3 0x39, application processor); accelerometer (0x1e), magnetometer (0x0f) and gyroscope (0x68) on BLSP2 QUP6 behind the ADSP Sensor Core |
 | Battery | BV-5QW, 2420 mAh (2500 mAh in some sources), Qi wireless charging |
 | Cameras | 20 MP PureView rear (Karma module, OIS, focus, LED flash), 1.2 MP front: both work with the msm8974-common QCamera2 HAL and the plug-ins in `camera-sensors/` (camera control interface at 400 kHz) |
-| Vibrator | motor driver fed from LINEOUT2/LINEOUT4 of the codec, enabled by PM8941 GPIO 8: driven by the HAL in `vibrator/` |
+| Vibrator | motor driver enabled by PM8941 GPIO 8, its voltage from LINEOUT2/LINEOUT4 of the codec: the HAL in `vibrator/` times every touch with the enable line and holds the voltage with a PCM stream |
 | Keys | volume up (PM8941 GPIO5), volume down (RESIN), camera focus/shutter (PM8941 GPIO4/3), power; on-screen navigation |
 | Variants | RM-1045 (RM-1087 reported, unverified) |
 
@@ -344,9 +344,9 @@ Still open:
       (`sensors/ssc/`, on by default, `persist.vendor.martini.ssc 0` to turn it off)?
 - [ ] product code(s) of the phone (RM-1045, RM-1087) for the OTA assert;
 - [x] audio: which DMIC is which on the 930 (DMIC2 main, DMIC1 second; DMIC3/4 silent);
-- [ ] vibrator: a vibration during a call also reaches the earpiece path
-      (MultiMedia9 shares SLIMBUS_0_RX); a separate back end needs a kernel
-      change;
+- [x] vibrator: a vibration during a call no longer reaches the earpiece path
+      (MultiMedia9 shares SLIMBUS_0_RX): while the earpiece or the headset play,
+      the motor runs without the stream, a bit softer;
 - [ ] camera: a flash capture with the lens covered never leaves the
       preflash estimation and keeps the LED on until the daemon restarts;
 - [ ] VoLTE (`ims/README.md`): incoming calls over IMS (Yettel HU tells the
@@ -418,6 +418,9 @@ To test on the phone:
   boot chain, hardware map and TrustZone findings for the 1520 (also the
   addresses of its BLSP2 QUP6 sensors, which the shared Sensor Core
   configuration of the 930 points to).
+- davigamer987, [msm8994-mainline](https://github.com/msm8994-mainline) (OnePlus 2):
+  the vibrator HAL that ours for the Lumia 950 XL started from, and from there
+  `vibrator/` here and in the common tree.
 - sonic011gamer, [Lumia-Drivers](https://github.com/sonic011gamer/Lumia-Drivers)
   (`c57daab`): the Windows driver packages of the 930; the Sensor Core
   registry in `sensors/ssc/` is decoded from the qcSensors settings of the
